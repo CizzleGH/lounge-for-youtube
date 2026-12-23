@@ -4,6 +4,14 @@ Get the console YouTube experience on your Windows PC. Pick up a controller to b
 
 **[Download Lounge for YouTube for Windows x64](https://github.com/CizzleGH/lounge-for-youtube/releases/latest/download/Lounge-for-YouTube-Windows-x64.zip)** · [Release notes](https://github.com/CizzleGH/lounge-for-youtube/releases/latest)
 
+## Screenshots
+
+![YouTube’s TV search showing NASA channels and videos, with the navigation rail on the left](docs/screenshots/tv-search.jpg)
+
+| Fullscreen playback | Desktop tools · Guest catalog |
+| :---: | :---: |
+| ![Playback timeline and controller actions over a NASA video](preview.jpg) | ![Lounge’s desktop catalog with category filters, featured videos and the Return to YouTube button](docs/screenshots/guest-catalog.jpg) |
+
 ## Start watching
 
 1. Download the ZIP and choose **Extract All** in Windows. Keep the `voice` and `licenses` folders beside `Lounge.exe`.
@@ -15,8 +23,6 @@ Get the console YouTube experience on your Windows PC. Pick up a controller to b
 **Google and YouTube handle sign-in directly.** Lounge opens [YouTube’s TV interface](https://www.youtube.com/tv). When you scan the QR code or enter the TV code on your phone, you approve the sign-in with Google. Your password and sign-in code never pass through a Lounge server. The signed-in session is stored on your PC in a local WebView2 profile.
 
 Lounge is an independent Windows app. You can use the TV sign-in without a separate Lounge account or developer setup. [How YouTube TV sign-in works](https://support.google.com/youtube/answer/3015415)
-
-![YouTube playback controls in Lounge on Windows](preview.jpg)
 
 ## Using Lounge
 
