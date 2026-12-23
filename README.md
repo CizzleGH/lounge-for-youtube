@@ -4,7 +4,7 @@ Get the console YouTube experience on your Windows PC. Pick up a controller to b
 
 **[Download Lounge for YouTube · Windows x64 (.exe)](https://github.com/CizzleGH/lounge-for-youtube/releases/latest/download/Lounge-for-YouTube-Windows-x64.exe)** · [Release notes](https://github.com/CizzleGH/lounge-for-youtube/releases/latest)
 
-Save the EXE wherever you like and double-click it to start. English voice search is built in.
+Save the EXE in a writable folder and double-click it to start. English voice search and [automatic updates](#automatic-updates) are built in.
 
 ## Screenshots
 
@@ -12,13 +12,13 @@ Save the EXE wherever you like and double-click it to start. English voice searc
 
 Use the on-screen keyboard with your controller, or press **X** to search by voice.
 
-![YouTube’s TV search showing NASA channels and videos, with the navigation rail on the left](docs/screenshots/tv-search.jpg)
+![YouTube search results with a NASA space telescope broadcast selected using the controller](docs/screenshots/tv-search.jpg)
 
 ### Watch in full screen
 
 Tap the D-pad to bring up the timeline and playback controls. Press **B** to go back.
 
-![Playback timeline and controller actions over a NASA video](preview.jpg)
+![The dimmed playback controls and chapter timeline over NASA’s view of the Large Magellanic Cloud](preview.jpg)
 
 ### Browse as a guest
 
@@ -32,6 +32,14 @@ You'll need Windows 10 or 11 x64, Microsoft Edge WebView2 Runtime and an interne
 
 1. [Download the Windows app](https://github.com/CizzleGH/lounge-for-youtube/releases/latest/download/Lounge-for-YouTube-Windows-x64.exe) and open **Lounge-for-YouTube-Windows-x64.exe**.
 2. Choose **Watch as guest** where available, or **Sign in** to use your regular YouTube account.
+
+### Automatic updates
+
+**Coming from v0.1.1 or earlier?** Download the latest EXE once and use it in place of your old copy. Your sign-in and settings stay on this PC.
+
+Starting with v0.1.2, Lounge checks this GitHub repository for a newer stable release in the background at launch. It checks the Windows EXE’s size and SHA-256 against GitHub’s release metadata before replacing your copy. Keep watching and the new version will open the next time you launch Lounge.
+
+If you're offline, Lounge tries again on the next launch. Use a writable folder on a local NTFS drive. Set the Windows environment variable `LOUNGE_DISABLE_UPDATES=1` to disable update checks for both Lounge apps.
 
 ### Who handles sign-in?
 
@@ -93,6 +101,8 @@ Use Windows 10 or 11 x64, Rust stable with the MSVC toolchain, Visual Studio C++
 ```
 
 `-BundleVoice` downloads the pinned engine and model, verifies their SHA-256 checksums and embeds them in the EXE. Omit the switch for a smaller development build that uses an optional external voice pack from `.\scripts\Install-Voice.ps1`. See [voice licenses](licenses/).
+
+Source builds leave updates off by default. Add `-GitHubUpdates` to the build command to follow this repository’s releases. Publish a higher Cargo version as a stable `vMAJOR.MINOR.PATCH` release with the asset named `Lounge-for-YouTube-Windows-x64.exe`.
 
 ## Source guide
 

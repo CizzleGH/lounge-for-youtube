@@ -2,6 +2,8 @@
 mod google;
 mod tv;
 mod voice;
+#[cfg(feature = "github-updates")]
+mod updates;
 
 use include_dir::{include_dir, Dir};
 use serde::Deserialize;
@@ -236,6 +238,8 @@ fn main() -> wry::Result<()> {
         std::thread::sleep(std::time::Duration::from_secs(20));
         let _ = timer.send_event(Message::CheckStartup);
     });
+    #[cfg(feature = "github-updates")]
+    updates::start(directory.clone());
     events.run(move |event, _, flow| {
         *flow = ControlFlow::Wait;
         if let Event::WindowEvent {

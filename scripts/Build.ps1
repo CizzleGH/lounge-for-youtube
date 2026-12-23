@@ -1,4 +1,4 @@
-param([switch]$BundleVoice)
+param([switch]$BundleVoice, [switch]$GitHubUpdates)
 $ErrorActionPreference = 'Stop'
 $project = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 Push-Location -LiteralPath $project
@@ -16,6 +16,7 @@ try {
         & "$PSScriptRoot\Install-Voice.ps1" -AppDirectory (Join-Path $project 'target\bundle')
         $features = @('--features', 'bundled-voice')
     }
+    if ($GitHubUpdates) { $features += @('--features', 'github-updates') }
     & $cargo.Source build --release --locked @features
     if ($LASTEXITCODE -ne 0) { throw 'Cargo build failed.' }
     New-Item -ItemType Directory -Force dist | Out-Null
