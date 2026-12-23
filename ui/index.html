@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' https://i.ytimg.com https://yt3.ggpht.com https://yt3.googleusercontent.com data:; script-src 'self'; style-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'"
+    />
+    <title>Lounge for YouTube</title>
+    <link rel="icon" href="app.ico" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <aside id="rail" aria-label="Main navigation"></aside>
+    <div id="shell">
+      <header>
+        <div class="searchbar">
+          <button id="mic" class="round" aria-label="Dictate a search"></button
+          ><button id="search">
+            <span class="search-symbol"></span><span>Search YouTube</span
+            ><kbd>/</kbd>
+          </button>
+        </div>
+        <button class="action" data-act="tv">Return to YouTube</button>
+        <div class="brand" aria-label="YouTube Lounge">
+          <i></i><b>YouTube</b><span>Lounge</span>
+        </div>
+      </header>
+      <main id="main" tabindex="-1"></main>
+      <footer>
+        <div class="guide">
+          <span><kbd>↔</kbd><kbd>↕</kbd> Navigate</span
+          ><span><kbd>Enter</kbd> Select</span><span><kbd>Esc</kbd> Back</span>
+        </div>
+        <span id="connection">Guest mode</span>
+      </footer>
+    </div>
+    <dialog id="dialog"><div id="dialog-content"></div></dialog>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

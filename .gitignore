@@ -1,0 +1,9 @@
+.work/
+target/
+dist/
+client_secret*.json
+.env
+.env.*
+credentials*.json
+*.pfx
+*.key

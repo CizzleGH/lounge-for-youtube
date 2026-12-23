@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <title>Video preview</title>
+  <style>
+    html,
+    body,
+    iframe {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      border: 0;
+      overflow: hidden;
+      background: transparent;
+    }
+  </style>
+  <div id="player"></div>
+  <script>
+    const videoId = location.hash.slice(1);
+    const report = (state) =>
+      parent.postMessage("lounge-preview-" + state, "https://www.youtube.com");
+    function onYouTubeIframeAPIReady() {
+      if (!/^[\w-]{11}$/.test(videoId)) return;
+      new YT.Player("player", {
+        videoId,
+        playerVars: {
+          origin: location.origin,
+          playsinline: 1,
+          controls: 0,
+          disablekb: 1,
+        },
+        events: {
+          onReady(event) {
+            event.target.mute();
+            event.target.playVideo();
+          },
+          onStateChange(event) {
+            if (event.data === YT.PlayerState.PLAYING) report("playing");
+            if (event.data === YT.PlayerState.ENDED) report("done");
+          },
+          onError() {
+            report("done");
+          },
+          onAutoplayBlocked() {
+            report("done");
+          },
+        },
+      });
+    }
+  </script>
+  <script src="https://www.youtube.com/iframe_api"></script>
+</html>
