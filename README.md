@@ -1,18 +1,28 @@
 # Lounge for YouTube
 
-Watch YouTube from the couch on a Windows PC. Lounge opens YouTube’s living-room interface in a fullscreen WebView2 window and adds Xbox-style controller support, muted Home previews, keyboard shortcuts and optional local voice search.
+Get the console YouTube experience on your Windows PC. Pick up a controller to browse from the couch, preview videos on Home, search by voice and watch in fullscreen. Keyboard and mouse controls are built in, too.
+
+**[Download Lounge for YouTube for Windows x64](https://github.com/CizzleGH/lounge-for-youtube/releases/latest/download/Lounge-for-YouTube-Windows-x64.zip)** · [Release notes](https://github.com/CizzleGH/lounge-for-youtube/releases/latest)
+
+## Start watching
+
+1. Download the ZIP and choose **Extract All** in Windows. Keep the `voice` and `licenses` folders beside `Lounge.exe`.
+2. Open **Lounge.exe**. The download includes local English voice search. You only need Windows 10 or 11 x64, Microsoft Edge WebView2 Runtime and an internet connection.
+3. Choose **Watch as guest** where available, or **Sign in** to use your regular YouTube account.
+
+### Who handles sign-in?
+
+**Google and YouTube handle sign-in directly.** Lounge opens [YouTube’s TV interface](https://www.youtube.com/tv). When you scan the QR code or enter the TV code on your phone, you approve the sign-in with Google. Your password and sign-in code never pass through a Lounge server. The signed-in session is stored on your PC in a local WebView2 profile.
+
+Lounge is an independent Windows app. You can use the TV sign-in without a separate Lounge account or developer setup. [How YouTube TV sign-in works](https://support.google.com/youtube/answer/3015415)
 
 ![YouTube playback controls in Lounge on Windows](preview.jpg)
 
-## Getting started
-
-On a fresh clone, [build the app](#build) first. The repository includes the Rust host, TV integrations, desktop tools, guest catalog and artwork. The build produces `dist\Lounge.exe`. Voice search has a separate installer so you can use the player without downloading a speech model.
+## Using Lounge
 
 YouTube supplies the account picker, navigation rail, shelves, search keyboard, Shorts, player controls, comments, channel pages, library and settings. The separate [Lounge for Netflix](https://github.com/CizzleGH/lounge-for-netflix) app has its own build and viewing session.
 
-## Run
-
-Open **dist/Lounge.exe**. Choose **Watch as guest** or follow the Google sign-in instructions on the TV screen. The exact welcome screen, cards and available controls depend on the account, video, region and version served by YouTube. Playback requires an internet connection. The Windows 10/11 x64 build uses the Microsoft Edge WebView2 Evergreen Runtime.
+The welcome screen, cards and available controls depend on the account, video, region and version served by YouTube.
 
 Lounge starts in borderless full screen by default. Use **F11**, the controller’s **Menu** button, or **F10 → Settings → Display** to switch between full screen and windowed mode. Lounge remembers your choice for the next launch. **B** or **Esc** returns from a video in the same window mode.
 
@@ -38,7 +48,7 @@ YouTube also handles mouse clicks. Open **F10 → Settings** to reassign the sea
 
 ## Accounts and data
 
-**The TV session** uses YouTube’s account chooser and Google’s on-screen phone/code sign-in. No developer client configuration is needed for this experience. Google may require sign-in to play specific videos. The WebView profile is stored under `%LOCALAPPDATA%\LoungeForYouTube\WebView`. [Google’s TV sign-in instructions](https://support.google.com/youtube/answer/3015415)
+**The TV session** lives under `%LOCALAPPDATA%\LoungeForYouTube\WebView`. On a shared PC, use YouTube’s account picker to sign out when you finish watching. Google may require sign-in to play specific videos.
 
 **The local desktop collection** remains available through F10. It includes the offline guest catalog and previously saved videos. Right-click a local video to save or remove it. Selecting a local video launches that video in the real TV client. YouTube may ask which profile to use on a fresh launch.
 
@@ -73,4 +83,4 @@ For optional voice search, run `.\scripts\Install-Voice.ps1` and reopen Lounge. 
 | `src/voice.rs`, `ui/voice.js` | Local dictation |
 | `ui/app.js`, `ui/controls.js` | Desktop collection, settings and keyboard bindings |
 
-Lounge is an independent desktop wrapper. YouTube delivers the living-room interface online and can update it independently of the executable.
+YouTube delivers the living-room interface online and can update it independently of the executable.
