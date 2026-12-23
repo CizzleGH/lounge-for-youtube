@@ -2,21 +2,36 @@
 
 Get the console YouTube experience on your Windows PC. Pick up a controller to browse from the couch, preview videos on Home, search by voice and watch in fullscreen. Keyboard and mouse controls are built in, too.
 
-**[Download Lounge for YouTube for Windows x64](https://github.com/CizzleGH/lounge-for-youtube/releases/latest/download/Lounge-for-YouTube-Windows-x64.zip)** · [Release notes](https://github.com/CizzleGH/lounge-for-youtube/releases/latest)
+**[Download Lounge for YouTube · Windows x64 (.exe)](https://github.com/CizzleGH/lounge-for-youtube/releases/latest/download/Lounge-for-YouTube-Windows-x64.exe)** · [Release notes](https://github.com/CizzleGH/lounge-for-youtube/releases/latest)
+
+Save the EXE wherever you like and double-click it to start. English voice search is built in.
 
 ## Screenshots
 
+### Find a video
+
+Use the on-screen keyboard with your controller, or press **X** to search by voice.
+
 ![YouTube’s TV search showing NASA channels and videos, with the navigation rail on the left](docs/screenshots/tv-search.jpg)
 
-| Fullscreen playback | Desktop tools · Guest catalog |
-| :---: | :---: |
-| ![Playback timeline and controller actions over a NASA video](preview.jpg) | ![Lounge’s desktop catalog with category filters, featured videos and the Return to YouTube button](docs/screenshots/guest-catalog.jpg) |
+### Watch in full screen
+
+Tap the D-pad to bring up the timeline and playback controls. Press **B** to go back.
+
+![Playback timeline and controller actions over a NASA video](preview.jpg)
+
+### Browse as a guest
+
+Press **View** or **F10** to explore the desktop catalog by category. Choose **Return to YouTube** to switch back to the TV interface.
+
+![Lounge’s desktop catalog with category filters, featured videos and the Return to YouTube button](docs/screenshots/guest-catalog.jpg)
 
 ## Start watching
 
-1. Download the ZIP and choose **Extract All** in Windows. Keep the `voice` and `licenses` folders beside `Lounge.exe`.
-2. Open **Lounge.exe**. The download includes local English voice search. You only need Windows 10 or 11 x64, Microsoft Edge WebView2 Runtime and an internet connection.
-3. Choose **Watch as guest** where available, or **Sign in** to use your regular YouTube account.
+You'll need Windows 10 or 11 x64, Microsoft Edge WebView2 Runtime and an internet connection.
+
+1. [Download the Windows app](https://github.com/CizzleGH/lounge-for-youtube/releases/latest/download/Lounge-for-YouTube-Windows-x64.exe) and open **Lounge-for-YouTube-Windows-x64.exe**.
+2. Choose **Watch as guest** where available, or **Sign in** to use your regular YouTube account.
 
 ### Who handles sign-in?
 
@@ -64,18 +79,20 @@ YouTube and the local tools run in separate webviews. Only the local origin can 
 
 ## Local voice search
 
-Press **F2** or **X**, choose **Start recording**, speak, then select **Done**. Lounge transcribes up to 24 seconds of audio locally and enters the resulting text in YouTube’s TV search keyboard. Keep the supplied `voice` folder beside the executable. Its optional Whisper Tiny English Q5_1 model and whisper.cpp runtime can be restored with the installation script below. Temporary audio and transcript files are removed after transcription.
+Press **F2** or **X**, choose **Start recording**, speak, then select **Done**. Lounge transcribes up to 24 seconds of audio locally and enters the resulting text in YouTube’s TV search keyboard. Temporary audio and transcript files are removed after transcription.
+
+The first time you use voice search, Lounge automatically unpacks the included Whisper model, runtime and licenses to `%LOCALAPPDATA%\LoungeForYouTube\voice`. You can move the EXE on its own.
 
 ## Build
 
 Use Windows 10 or 11 x64, Rust stable with the MSVC toolchain, Visual Studio C++ Build Tools, a Windows SDK and the Microsoft Edge WebView2 Runtime. Run these commands in PowerShell from the repository root. Cargo downloads the locked dependencies on the first build.
 
 ```powershell
-.\scripts\Build.ps1
+.\scripts\Build.ps1 -BundleVoice
 .\dist\Lounge.exe
 ```
 
-For optional voice search, run `.\scripts\Install-Voice.ps1` and reopen Lounge. The installer verifies the pinned engine and model downloads with SHA-256. Upstream voice licenses are in [licenses](licenses/).
+`-BundleVoice` downloads the pinned engine and model, verifies their SHA-256 checksums and embeds them in the EXE. Omit the switch for a smaller development build that uses an optional external voice pack from `.\scripts\Install-Voice.ps1`. See [voice licenses](licenses/).
 
 ## Source guide
 

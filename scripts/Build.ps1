@@ -1,3 +1,4 @@
+param([switch]$BundleVoice)
 $ErrorActionPreference = 'Stop'
 $project = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 Push-Location -LiteralPath $project
@@ -10,11 +11,16 @@ try {
         $cargo = Get-Command cargo.exe
     }
     if (!$cargo) { throw 'Install Rust stable for x86_64-pc-windows-msvc and the MSVC C++ Build Tools.' }
-    & $cargo.Source build --release --locked
+    $features = @()
+    if ($BundleVoice) {
+        & "$PSScriptRoot\Install-Voice.ps1" -AppDirectory (Join-Path $project 'target\bundle')
+        $features = @('--features', 'bundled-voice')
+    }
+    & $cargo.Source build --release --locked @features
     if ($LASTEXITCODE -ne 0) { throw 'Cargo build failed.' }
     New-Item -ItemType Directory -Force dist | Out-Null
-    Copy-Item -LiteralPath target\release\lounge.exe -Destination dist\Lounge.exe
-    Copy-Item -LiteralPath licenses -Destination dist -Recurse -Force
+    $target = if ($env:CARGO_TARGET_DIR) { $env:CARGO_TARGET_DIR } else { 'target' }
+    Copy-Item -LiteralPath (Join-Path $target 'release\lounge.exe') -Destination dist\Lounge.exe
     Write-Output "Built $project\dist\Lounge.exe"
 } finally {
     Pop-Location

@@ -174,12 +174,15 @@ fn build_desktop(
         .build(window)
 }
 
+fn app_directory() -> PathBuf {
+    PathBuf::from(std::env::var_os("LOCALAPPDATA").expect("Local application data"))
+        .join("LoungeForYouTube")
+}
+
 fn main() -> wry::Result<()> {
     let events = EventLoopBuilder::<Message>::with_user_event().build();
     let proxy = events.create_proxy();
-    let directory =
-        PathBuf::from(std::env::var_os("LOCALAPPDATA").expect("Local application data"))
-            .join("LoungeForYouTube");
+    let directory = app_directory();
     let start_fullscreen = !matches!(
         fs::read_to_string(directory.join("fullscreen")).as_deref(),
         Ok("false")
