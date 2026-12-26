@@ -8,9 +8,10 @@
   const post = (message) => window.chrome.webview.postMessage(message);
   let shortcuts = { search: "/", voice: "F2", fullscreen: "F11", home: "Home" };
   let enabled = true;
-  let idleAfter = performance.now() + 20000, idle = false;
+  const quietPeriod = 10000;
+  let idleAfter = performance.now() + quietPeriod, idle = false;
   function activity() {
-    idleAfter = performance.now() + 20000;
+    idleAfter = performance.now() + quietPeriod;
     if (idle) {
       idle = false;
       post("memory:active");
@@ -365,7 +366,9 @@
     if (enabled && !idle && !document.hidden && !playing && performance.now() >= idleAfter) {
       const preview = document.querySelector("[data-lounge-preview]");
       if (preview || [...document.querySelectorAll("video")].some(v => !v.paused && !v.ended)) {
-        activity();
+        // A playing preview blocks idle, but does not count as another
+        // controller action. Recheck shortly after it finishes.
+        idleAfter = performance.now() + 1000;
       } else {
         idle = true;
         post("memory:idle");
