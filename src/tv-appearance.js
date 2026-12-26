@@ -67,11 +67,11 @@
         background-size: cover; background-position: center;
         filter: blur(3.5vmax) saturate(1.18) brightness(.45);
       }
-      [data-lounge-ambient] canvas { display: block; width: 100%; height: 100%; }
+      [data-lounge-ambient] canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
     }
     @media (prefers-reduced-motion: no-preference) {
       @keyframes lounge-surface-in {
-        from { opacity: .65; translate: 0 .35rem; }
+        from { opacity: .5; translate: 0 .65rem; }
         to { opacity: 1; translate: 0 0; }
       }
       @keyframes lounge-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
@@ -81,14 +81,14 @@
       ytlr-tv-surface-content-renderer,
       ytlr-classic-search-page ytlr-search-keyboard,
       ytlr-classic-search-page ytlr-section-list-renderer {
-        animation: lounge-surface-in 205ms cubic-bezier(.2,.75,.25,1);
+        animation: lounge-surface-in 260ms cubic-bezier(.18,.72,.2,1);
       }
       :is(ytlr-tile-header-renderer, yt-thumbnail-view-model) {
-        transition: scale 150ms cubic-bezier(.2,.75,.25,1);
+        transition: scale 210ms cubic-bezier(.18,.72,.2,1);
       }
-      ytlr-tile-renderer:is(:hover,:focus-within) ytlr-tile-header-renderer,
-      yt-lockup-view-model:is(:hover,:focus-within) yt-thumbnail-view-model {
-        scale: 1.018;
+      :is(ytlr-tile-renderer,yt-lockup-view-model):focus-within :is(ytlr-tile-header-renderer,yt-thumbnail-view-model),
+      html:not([data-lounge-keys]) :is(ytlr-tile-renderer,yt-lockup-view-model):hover :is(ytlr-tile-header-renderer,yt-thumbnail-view-model) {
+        scale: 1.026;
       }
       :is(yt-keyboard-key,ytlr-search-suggestions-chip) {
         transition: scale 115ms ease-out;
@@ -96,15 +96,15 @@
       :is(yt-keyboard-key,ytlr-search-suggestions-chip):is(:hover,:focus-within) { scale: 1.04; }
       :is(yt-keyboard-key,ytlr-search-suggestions-chip):active { scale: .97; }
       ytlr-guide-response .XnIXw {
-        transition: width 230ms cubic-bezier(.2,.75,.25,1), transform 230ms ease-out, opacity 170ms;
+        transition: width 240ms cubic-bezier(.2,.72,.22,1), transform 240ms cubic-bezier(.2,.72,.22,1), opacity 170ms;
       }
       ytlr-guide-entry-renderer :is(.ToslSc,.efrBFe,.EZJGFd,.HRe9Le) {
-        transition: transform 220ms ease-out, max-width 220ms ease-out, background-color 140ms;
+        transition: transform 240ms cubic-bezier(.2,.72,.22,1), max-width 240ms cubic-bezier(.2,.72,.22,1), background-color 140ms;
       }
       ytlr-guide-entry-renderer .WFzqkb { transition: opacity 165ms ease-out; }
-      ytlr-guide-response yt-virtual-list > div { transition: margin-top 240ms ease-out; }
+      ytlr-guide-response yt-virtual-list > div { transition: margin-top 240ms cubic-bezier(.2,.72,.22,1); }
       ytlr-guide-response yt-virtual-list > div > div:has(> ytlr-guide-entry-renderer) {
-        transition: height 240ms cubic-bezier(.2,.72,.22,1), margin-bottom 240ms ease-out;
+        transition: height 240ms cubic-bezier(.2,.72,.22,1), margin-bottom 240ms cubic-bezier(.2,.72,.22,1);
       }
       ytlr-watch-default yt-focus-container[idomkey="controls"] {
         transition: transform 280ms cubic-bezier(.2,.72,.22,1), top 280ms cubic-bezier(.2,.72,.22,1), opacity 150ms;
@@ -113,8 +113,10 @@
       ytlr-watch-default :is([idomkey="Metadata-Section"],ytlr-player-actions-container,ytlr-progress-bar),
       ytlr-watch-default [idomkey="controlStateContainer"]::before { transition: opacity 180ms ease-out; }
       ytlr-player-actions-container yt-button-container {
-        transition: color 100ms, background-color 110ms, box-shadow 130ms;
+        transition: color 145ms, background-color 145ms, box-shadow 145ms, scale 190ms cubic-bezier(.18,.72,.2,1);
       }
+      ytlr-player-actions-container yt-button-container:is(:focus-visible,[data-lounge-hover]) { scale: 1.05; }
+      ytlr-player-actions-container yt-button-container:active { scale: .96; }
     }
   `);
   document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
@@ -146,7 +148,7 @@
   // active decoder and sits beneath both the portrait video and its controls.
   let ambient = null,
     ambientTimer = 0;
-  const stillAmbient = matchMedia("(prefers-reduced-motion: reduce)");
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   function paintAmbient() {
     const host = document.querySelector("ytlr-player-container ytlr-player");
     if (!host) return;
@@ -158,6 +160,7 @@
       canvas.width = 48;
       canvas.height = 27;
       ambient.append(canvas);
+      ambient.append(canvas.cloneNode());
     }
     if (!ambient.isConnected) document.body.append(ambient);
     const page = document.querySelector("ytlr-shorts-page");
@@ -171,18 +174,20 @@
     });
     ambient.style.backgroundImage = thumbnail?.style.backgroundImage || "";
     const video = host.querySelector("video");
-    const canvas = ambient.firstElementChild;
+    const canvas = ambient.lastElementChild, previous = ambient.firstElementChild;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     if (
-      stillAmbient.matches ||
+      reducedMotion.matches ||
       !video ||
       video.mediaKeys ||
       video.readyState < 2 ||
       !video.videoWidth
-    )
+    ) {
+      previous.getContext("2d")?.clearRect(0, 0, canvas.width, canvas.height);
       return;
+    }
     // Sample the middle band so encoded letterboxing doesn't dominate the sides.
     const w = video.videoWidth,
       h = video.videoHeight;
@@ -198,6 +203,12 @@
         canvas.width,
         canvas.height,
       );
+      // Keep the previous sample on top while it fades into the new one.
+      canvas.getAnimations().forEach((animation) => animation.cancel());
+      ambient.prepend(canvas);
+      previous.animate([{ opacity: 1 }, { opacity: 0 }], {
+        duration: 300, fill: "forwards",
+      });
     } catch {
       /* The TV-supplied poster stays visible if the frame isn't drawable. */
     }
@@ -227,9 +238,40 @@
 
   // Some TV builds reposition the related shelf with an immediate scroll
   // offset. Bridge that jump using a surviving card as the visual anchor.
-  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const browseCard = "ytlr-tile-renderer,yt-lockup-view-model";
-  let rowMotion = null;
+  // Keep separate transforms on the vertical list and its horizontal rows.
+  // Reversing or turning a corner should never snap another axis to the end.
+  const shifts = new Map();
+  function settle(layer, anchor, before, vertical) {
+    const axis = vertical ? "top" : "left";
+    const prior = shifts.get(layer);
+    const jump = before - anchor.getBoundingClientRect()[axis];
+    if (Math.abs(jump) < (vertical ? innerHeight * .065 : 1)) return;
+    prior?.cancel();
+    const delta = before - anchor.getBoundingClientRect()[axis];
+    if (Math.abs(delta) < 1 || Math.abs(delta) > (vertical ? innerHeight : innerWidth))
+      return;
+    const motion = layer.animate(
+      [{ translate: vertical ? `0 ${delta}px` : `${delta}px 0` }, { translate: "0 0" }],
+      { duration: prior ? 175 : vertical ? 280 : 245,
+        easing: "cubic-bezier(.18,.68,.22,1)" },
+    );
+    shifts.set(layer, motion);
+    motion.onfinish = motion.oncancel = () => {
+      if (shifts.get(layer) === motion) shifts.delete(layer);
+    };
+  }
+  reducedMotion.addEventListener("change", () => {
+    if (reducedMotion.matches) {
+      for (const motion of shifts.values()) motion.cancel();
+      shifts.clear();
+      if (ambient) paintAmbient();
+    }
+  });
+  document.addEventListener("pointermove", (e) => {
+    if ((e.movementX || e.movementY) && document.documentElement.hasAttribute("data-lounge-keys"))
+      document.documentElement.removeAttribute("data-lounge-keys");
+  }, { passive: true });
   let rowRequest = 0;
   function cardKey(card) {
     return (
@@ -245,13 +287,28 @@
     (event) => {
       if (
         reducedMotion.matches ||
-        !["ArrowLeft", "ArrowRight"].includes(event.key) ||
+        !["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key) ||
         !document.body?.matches(".WEB_PAGE_TYPE_BROWSE,.WEB_PAGE_TYPE_SEARCH")
       )
         return;
+      document.documentElement.toggleAttribute("data-lounge-keys", true);
       const from = document.activeElement?.closest(browseCard);
       const shelf = from?.closest("ytlr-horizontal-list-renderer");
       if (!shelf) return;
+      if (event.key === "ArrowUp" || event.key === "ArrowDown") {
+        const section = shelf.closest("ytlr-section-list-renderer");
+        const list = section?.querySelector(":scope > yt-virtual-list")?.firstElementChild
+          ?? section?.querySelector(":scope > div:has(> ytlr-shelf-renderer)");
+        if (!list?.contains(shelf)) return;
+        const top = shelf.getBoundingClientRect().top;
+        const request = ++rowRequest;
+        requestAnimationFrame(() => {
+          if (request !== rowRequest || reducedMotion.matches || !list.isConnected ||
+              !list.contains(shelf) || !list.contains(document.activeElement)) return;
+          settle(list, shelf, top, true);
+        });
+        return;
+      }
       const source = cardKey(from);
       const positions = new Map(
         [...shelf.querySelectorAll(browseCard)].map((card) => [
@@ -274,20 +331,13 @@
         }
         const row = to.closest("yt-virtual-list")?.firstElementChild;
         if (!row || !positions.has(key)) return;
-        rowMotion?.cancel();
-        const dx = positions.get(key) - to.getBoundingClientRect().left;
-        if (Math.abs(dx) < 1) return;
-        rowMotion = row.animate(
-          [{ translate: `${dx}px 0` }, { translate: "0 0" }],
-          { duration: 235, easing: "cubic-bezier(.22,.68,.24,1)" },
-        );
+        settle(row, to, positions.get(key), false);
       }
       requestAnimationFrame(afterSelection);
     },
     true,
   );
   let shelfFrame = 0;
-  let shelfMotion = null;
   function followShelf() {
     if (shelfFrame || reducedMotion.matches) return;
     const shelf = document.querySelector(
@@ -306,15 +356,7 @@
         reducedMotion.matches
       )
         return;
-      const delta = before - card.getBoundingClientRect().top;
-      if (Math.abs(delta) < innerHeight * 0.08 || Math.abs(delta) > innerHeight)
-        return;
-      shelfMotion?.cancel();
-      const offset = before - card.getBoundingClientRect().top;
-      shelfMotion = shelf.animate(
-        [{ translate: `0 ${offset}px` }, { translate: "0 0" }],
-        { duration: 260, easing: "cubic-bezier(.2,.72,.22,1)" },
-      );
+      settle(shelf, card, before, true);
     });
   }
   document.addEventListener(
@@ -329,13 +371,6 @@
     capture: true,
     passive: true,
   });
-  reducedMotion.addEventListener("change", () => {
-    if (reducedMotion.matches) {
-      shelfMotion?.cancel();
-      rowMotion?.cancel();
-    }
-  });
-
   let hover = null;
   function clearHover() {
     if (!hover) return;
